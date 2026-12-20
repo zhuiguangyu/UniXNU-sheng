@@ -299,6 +299,16 @@ jobs:
           retention-days: 1
 
       - uses: actions/upload-artifact@v4
+        with:
+          name: sheng-macos-27-${{ inputs.page_size }}-boot
+          path: |
+            artifacts/boot-12gb.img
+            artifacts/kernel.macho
+            artifacts/package.manifest.json
+          compression-level: 0
+          retention-days: 1
+
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: build-logs-${{ inputs.page_size }}
