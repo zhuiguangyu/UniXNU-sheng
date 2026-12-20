@@ -138,20 +138,6 @@ jobs:
           layout.write_text(header.replace(old_wanted, new_wanted))
           print("retargeted root storage to unixnu", flush=True)
           PY
-      - name: Patch NativeMetal exception handling for the hardened plugin build
-        run: |
-          python3 - <<'PY'
-          import base64
-          from pathlib import Path
-
-          source = Path("NativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm")
-          text = source.read_text()
-          old = base64.b64decode("ICAgIEB0cnkgewogICAgICAgIE5NVjJSZW5kZXJDb21tYW5kRW5jb2RlciAqcmVhbEVuYyA9IChOTVYyUmVuZGVyQ29tbWFuZEVuY29kZXIgKilbY2IgcmVuZGVyQ29tbWFuZEVuY29kZXJXaXRoRGVzY3JpcHRvcjpkZXNjXTsKICAgICAgICBpZiAoIXJlYWxFbmMpIHJldHVybjsKICAgICAgICBOU1VJbnRlZ2VyIGlkeCA9IDA7CiAgICAgICAgZm9yIChOTVYyRGVmZXJyZWRSZW5kZXJDb21tYW5kRW5jb2RlciAqc3ViIGluIHN1YnMpIHsKICAgICAgICAgICAgaWYgKGlkeCA+IDApIHsKICAgICAgICAgICAgICAgIFtyZWFsRW5jIF9yZXNldFN1YkVuY29kZXJTdGF0ZV07CiAgICAgICAgICAgIH0KICAgICAgICAgICAgW3N1YiBfcmVwbGF5SW50bzpyZWFsRW5jXTsKICAgICAgICAgICAgKytpZHg7CiAgICAgICAgfQogICAgICAgIFtyZWFsRW5jIGVuZEVuY29kaW5nXTsKICAgIH0gQGZpbmFsbHkgewogICAgICAgIFtjYiBfZW5kQWN0aXZlUGFyYWxsZWxFbmNvZGVyXTsKICAgIH0K").decode()
-          new = base64.b64decode("ICAgIE5NVjJSZW5kZXJDb21tYW5kRW5jb2RlciAqcmVhbEVuYyA9IChOTVYyUmVuZGVyQ29tbWFuZEVuY29kZXIgKilbY2IgcmVuZGVyQ29tbWFuZEVuY29kZXJXaXRoRGVzY3JpcHRvcjpkZXNjXTsKICAgIGlmIChyZWFsRW5jKSB7CiAgICAgICAgTlNVSW50ZWdlciBpZHggPSAwOwogICAgICAgIGZvciAoTk1WMkRlZmVycmVkUmVuZGVyQ29tbWFuZEVuY29kZXIgKnN1YiBpbiBzdWJzKSB7CiAgICAgICAgICAgIGlmIChpZHggPiAwKSB7CiAgICAgICAgICAgICAgICBbcmVhbEVuYyBfcmVzZXRTdWJFbmNvZGVyU3RhdGVdOwogICAgICAgICAgICB9CiAgICAgICAgICAgIFtzdWIgX3JlcGxheUludG86cmVhbEVuY107CiAgICAgICAgICAgICsraWR4OwogICAgICAgIH0KICAgICAgICBbcmVhbEVuYyBlbmRFbmNvZGluZ107CiAgICB9CiAgICBbY2IgX2VuZEFjdGl2ZVBhcmFsbGVsRW5jb2Rlcl07Cg==").decode()
-          assert text.count(old) == 1, "NativeMetal exception block changed"
-          source.write_text(text.replace(old, new))
-          print("patched NativeMetal exception block for -fno-objc-exceptions", flush=True)
-          PY
       - name: Select Xcode
         run: |
           XCODE_DEV=""
