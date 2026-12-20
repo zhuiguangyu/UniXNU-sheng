@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: macos-lab-${{ github.ref }}-${{ inputs.export_build_inputs && 'inputs' || 'images' }}-${{ inputs.page_size }}
+  group: macos-lab-dual-${{ github.ref }}-${{ inputs.export_build_inputs && 'inputs' || 'images' }}-${{ inputs.page_size }}
   cancel-in-progress: false
 
 jobs:
@@ -117,6 +117,27 @@ jobs:
         with:
           python-version: '3.14'
 
+      - name: Retarget root storage to the unixnu dual-system partition
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          board = Path("device/board.toml")
+          text = board.read_text()
+          old_userdata = '"first_lba" = 3094592\n"last_lba" = 64007162\n"lba_bytes" = 4096'
+          new_userdata = '"partition" = "unixnu"\n"first_lba" = 65669888\n"last_lba" = 128584447\n"lba_bytes" = 4096'
+          assert text.count(old_userdata) == 1, "sheng userdata geometry changed"
+          text = text.replace(old_userdata, new_userdata)
+          board.write_text(text)
+
+          layout = Path("device/drivers/ShengUfs/RootLayout.h")
+          header = layout.read_text()
+          old_wanted = 'static const char wanted[] = "userdata";'
+          new_wanted = 'static const char wanted[] = "unixnu";'
+          assert header.count(old_wanted) == 1, "ShengUfs root partition selector changed"
+          layout.write_text(header.replace(old_wanted, new_wanted))
+          print("retargeted root storage to unixnu", flush=True)
+          PY
       - name: Select Xcode
         run: |
           XCODE_DEV=""
